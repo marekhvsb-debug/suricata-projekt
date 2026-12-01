@@ -1,0 +1,26 @@
+﻿11/30/2026-19:29:54.287133  [Drop] [**] [1:1000001:1] LAB ICMP attacker to victim [**] [Classification: (null)] [Priority: 3] {ICMP} 10.10.1.10:8 -> 10.10.2.10:0
+11/30/2026-19:39:48.356968  [**] [1:1000001:1] LAB ICMP attacker to victim [**] [Classification: (null)] [Priority: 3] {ICMP} 10.10.1.10:8 -> 10.10.2.10:0
+11/30/2026-19:43:40.779044  [**] [1:1000001:1] LAB ICMP attacker to victim [**] [Classification: (null)] [Priority: 3] {ICMP} 10.10.1.10:13 -> 10.10.2.10:0
+11/30/2026-19:49:06.829618  [**] [1:1000001:1] LAB ICMP attacker to victim [**] [Classification: (null)] [Priority: 3] {ICMP} 10.10.1.10:8 -> 10.10.2.10:0
+11/30/2026-19:49:06.829618  [**] [1:1000001:1] LAB ICMP attacker to victim [**] [Classification: (null)] [Priority: 3] {ICMP} 10.10.1.10:13 -> 10.10.2.10:0
+11/30/2026-19:43:40.845334  [Drop] [**] [1:1000002:1] LAB SYN scan [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:63600 -> 10.10.2.10:256
+11/30/2026-19:43:40.845732  [Drop] [**] [1:1000002:1] LAB SYN scan [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:63600 -> 10.10.2.10:1025
+11/30/2026-19:43:40.845732  [Drop] [**] [1:1000002:1] LAB SYN scan [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:63600 -> 10.10.2.10:199
+11/30/2026-19:43:40.846022  [Drop] [**] [1:1000002:1] LAB SYN scan [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:63600 -> 10.10.2.10:8080
+11/30/2026-19:49:06.868928  [**] [1:1000002:1] LAB SYN scan [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:38597 -> 10.10.2.10:445
+11/30/2026-19:49:06.876841  [**] [1:1000002:1] LAB SYN scan [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:38597 -> 10.10.2.10:53
+11/30/2026-19:49:06.876841  [**] [1:1000002:1] LAB SYN scan [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:38597 -> 10.10.2.10:139
+11/30/2026-19:49:06.876841  [**] [1:1000002:1] LAB SYN scan [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:38597 -> 10.10.2.10:111
+11/30/2026-19:55:54.043770  [Drop] [**] [1:1000003:2] LAB SSH brute force [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:52758 -> 10.10.2.10:22
+11/30/2026-19:55:55.113804  [Drop] [**] [1:1000003:2] LAB SSH brute force [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:52758 -> 10.10.2.10:22
+11/30/2026-19:55:56.135986  [Drop] [**] [1:1000003:2] LAB SSH brute force [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:52758 -> 10.10.2.10:22
+11/30/2026-19:55:57.154987  [Drop] [**] [1:1000003:2] LAB SSH brute force [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:52758 -> 10.10.2.10:22
+11/30/2026-20:00:09.956635  [**] [1:1000003:2] LAB SSH brute force [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:55214 -> 10.10.2.10:22
+11/30/2026-20:00:09.956635  [**] [1:1000003:2] LAB SSH brute force [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:55224 -> 10.10.2.10:22
+11/30/2026-20:00:53.224591  [**] [1:1000003:2] LAB SSH brute force [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:42380 -> 10.10.2.10:22
+11/30/2026-20:00:54.068213  [**] [1:1000003:2] LAB SSH brute force [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:42392 -> 10.10.2.10:22
+11/30/2026-19:40:25.914898  [Drop] [**] [1:1000004:1] LAB SQLi attempt [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:59312 -> 10.10.2.10:80
+11/30/2026-20:04:19.468189  [Drop] [**] [1:1000004:1] LAB SQLi attempt [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:50956 -> 10.10.2.10:80
+11/30/2026-20:13:39.741827  [Drop] [**] [1:1000004:1] LAB SQLi attempt [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:39592 -> 10.10.2.10:80
+11/30/2026-20:06:25.083291  [**] [1:1000004:1] LAB SQLi attempt [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:53568 -> 10.10.2.10:80
+11/30/2026-20:23:07.203190  [**] [1:1000004:1] LAB SQLi attempt [**] [Classification: (null)] [Priority: 3] {TCP} 10.10.1.10:43364 -> 10.10.2.10:80

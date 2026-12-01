@@ -1,0 +1,6 @@
+table inet ips {
+	chain forward {
+		type filter hook forward priority filter; policy accept;
+		queue flags bypass to 0
+	}
+}

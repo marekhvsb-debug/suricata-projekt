@@ -1,0 +1,353 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Suricata IPS Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap">
+<style>
+/* Layout: sticky obsah vlevo, jeden sloupec textu (~72ch) vpravo; obrázky jako popsané figury.
+   Barvy: inkoustová modř jako základ, jantarová jen pro akci "drop/blocked", zelená pro "allowed". */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#16202c; --muted:#5a6676; --line:#dde2e9;
+  --accent:#1d4f91; --accent-soft:#e4edf8;
+  --block:#a24a00; --block-soft:#fbeadb; --allow:#1d6b45; --allow-soft:#dff2e8;
+  --code-bg:#0f1720; --code-fg:#d7e1ee;
+  --font-display:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e141b; --surface:#151d27; --ink:#e4eaf2; --muted:#98a5b6; --line:#27323f;
+  --accent:#7fb0ee; --accent-soft:#1a2a40;
+  --block:#f0a560; --block-soft:#3a2713; --allow:#6fd0a0; --allow-soft:#14301f;
+  --code-bg:#0a1017; --code-fg:#d7e1ee; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e141b; --surface:#151d27; --ink:#e4eaf2; --muted:#98a5b6; --line:#27323f;
+  --accent:#7fb0ee; --accent-soft:#1a2a40;
+  --block:#f0a560; --block-soft:#3a2713; --allow:#6fd0a0; --allow-soft:#14301f;
+  --code-bg:#0a1017; --code-fg:#d7e1ee; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.65 var(--font-body);margin:0;
+  padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:3rem;padding-block:2.5rem 4rem}
+@media (max-width:860px){.page{grid-template-columns:minmax(0,1fr);gap:1.5rem}}
+
+/* obsah */
+nav.toc{position:sticky;top:1.5rem;align-self:start;font-size:.875rem}
+nav.toc .t{font:600 .72rem var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 .6rem}
+nav.toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+nav.toc a{display:block;padding:.28rem 0 .28rem .85rem;color:var(--muted);text-decoration:none;margin-left:-1px;border-left:2px solid transparent}
+nav.toc a:hover,nav.toc a:focus-visible{color:var(--accent);border-left-color:var(--accent);outline:none}
+@media (max-width:860px){nav.toc{position:static}nav.toc ol{display:flex;flex-wrap:wrap;gap:.2rem 1rem;border:0}nav.toc a{padding:.1rem 0;border:0;margin:0}}
+
+/* hlavička */
+header.top{padding-bottom:1.75rem;margin-bottom:2rem;border-bottom:1px solid var(--line)}
+.kicker{font:500 .78rem var(--font-mono);color:var(--accent);letter-spacing:.04em;margin:0 0 .6rem}
+h1{font:600 clamp(2rem,5vw,3.1rem)/1.08 var(--font-display);letter-spacing:-.01em;margin:0 0 .9rem;text-wrap:balance}
+.lead{font-size:1.1rem;color:var(--muted);max-width:62ch;margin:0 0 1.1rem}
+.meta{display:flex;flex-wrap:wrap;gap:.35rem 1.4rem;font:400 .82rem var(--font-mono);color:var(--muted)}
+.meta b{color:var(--ink);font-weight:500}
+
+/* text */
+main{min-width:0}
+section{margin-bottom:3.5rem}
+h2{font:600 1.7rem/1.2 var(--font-display);margin:0 0 1rem;text-wrap:balance}
+h3{font:600 1.15rem/1.3 var(--font-body);margin:2rem 0 .5rem}
+p{margin:0 0 1rem;max-width:72ch}
+ul,ol{max-width:72ch;padding-left:1.25rem;margin:0 0 1rem}
+li{margin-bottom:.35rem}
+a{color:var(--accent)}
+code{font:400 .88em var(--font-mono);background:var(--accent-soft);padding:.1em .35em;border-radius:3px}
+pre{background:var(--code-bg);color:var(--code-fg);font:400 .82rem/1.55 var(--font-mono);padding:1rem 1.1rem;border-radius:6px;overflow-x:auto;margin:0 0 1.25rem;max-width:100%}
+pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.fname{font:500 .75rem var(--font-mono);color:var(--muted);margin:0 0 .3rem}
+
+/* tabulky */
+.tw{overflow-x:auto;margin:0 0 1.5rem;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:620px}
+th,td{text-align:left;padding:.65rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .72rem var(--font-body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.n{font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font:500 .72rem var(--font-mono);padding:.1rem .45rem;border-radius:3px;white-space:nowrap}
+.tag.b{background:var(--block-soft);color:var(--block)}
+.tag.a{background:var(--allow-soft);color:var(--allow)}
+
+/* figury */
+figure{margin:0 0 1.75rem;max-width:100%}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+figcaption{font-size:.84rem;color:var(--muted);margin-top:.5rem;max-width:72ch}
+figcaption b{color:var(--ink);font-weight:600}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-bottom:1.75rem}
+.pair figure{margin:0}
+.pair img{max-height:none}
+
+/* poznámka */
+.note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:.8rem 1rem;margin:0 0 1.5rem;max-width:72ch;border-radius:0 6px 6px 0}
+.note p{margin:0}
+.note p+p{margin-top:.6rem}
+
+/* topologie */
+.topo{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1rem;margin:0 0 1.75rem;overflow-x:auto}
+.topo svg{display:block;min-width:620px;width:100%;height:auto}
+.topo .box{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.topo .ips{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.topo .lbl{font:600 15px var(--font-body);fill:var(--ink)}
+.topo .sub{font:400 12px var(--font-mono);fill:var(--muted)}
+.topo .ln{stroke:var(--muted);stroke-width:2}
+.topo .nic{font:500 11px var(--font-mono);fill:var(--accent)}
+
+footer{border-top:1px solid var(--line);padding-top:1.25rem;font-size:.85rem;color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+
+<div class="page">
+<nav class="toc" aria-label="Obsah">
+  <p class="t">Obsah</p>
+  <ol>
+    <li><a href="#uvod">Úvod</a></li>
+    <li><a href="#stav">Současný stav</a></li>
+    <li><a href="#praxe">Praktická část</a></li>
+    <li><a href="#testbed">– Testbed</a></li>
+    <li><a href="#konfigurace">– Konfigurace</a></li>
+    <li><a href="#utoky">– Útoky a výsledky</a></li>
+    <li><a href="#logy">– Logy a EveBox</a></li>
+    <li><a href="#nazor">Vlastní názor a přínos</a></li>
+    <li><a href="#zaver">Závěr</a></li>
+    <li><a href="#reference">Reference</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="top">
+  <p class="kicker">ZBVK · téma 9 · VŠB-TU Ostrava</p>
+  <h1>Pokročilá konfigurace Suricata IPS</h1>
+  <p class="lead">Inline IPS na třech virtuálních strojích: vlastní pravidla, čtyři typy útoků, srovnání režimů IDS (jen upozornit) a IPS (zahodit paket) a prohlížení logů v EveBoxu.</p>
+  <div class="meta">
+    <span>Suricata <b>7.0.3</b></span>
+    <span>Ubuntu Server <b>24.04</b></span>
+    <span>EveBox <b>0.32.0</b></span>
+    <span>VirtualBox</span>
+  </div>
+</header>
+
+<section id="uvod">
+  <h2>Úvod</h2>
+  <p>Cílem projektu bylo postavit malou laboratoř, ve které Suricata sedí mezi útočníkem a obětí, a ukázat, jak se liší chování stejných pravidel v režimu <code>alert</code> a <code>drop</code>. Projekt pokrývá body zadání: instalaci Suricaty jako IPS, konfiguraci pravidel, volbu útoků pro testování, analýzu logů a grafické prostředí.</p>
+  <p>Postup je v celé práci stejný. Pro každý útok jsem nejdřív pustil pravidlo jako <code>alert</code> a změřil, co se stalo na straně oběti. Potom jsem totéž pravidlo přepnul na <code>drop</code> a měření zopakoval. Díky tomu je vidět rozdíl, který detekce sama o sobě neukáže: zda útok doopravdy neprošel.</p>
+</section>
+
+<section id="stav">
+  <h2>Současný stav řešené problematiky</h2>
+
+  <h3>IDS a IPS</h3>
+  <p>Systém pro detekci průniků (IDS) provoz pozoruje, hledá podezřelé vzory a hlásí je. Systém pro prevenci průniků (IPS) je zapojený přímo v cestě provozu, takže podezřelý paket může zahodit dřív, než doputuje k cíli. Cenou za to je, že IPS je součástí cesty: špatné pravidlo může zablokovat legitimní provoz a výpadek IPS může přerušit spojení. Pojmy a rozdělení popisuje například publikace NIST SP 800-94 [7].</p>
+
+  <h3>Suricata, Snort a Zeek</h3>
+  <p>Suricata je open-source engine vyvíjený nadací OISF. Umí běžet jako IDS, jako inline IPS i jako nástroj pro monitoring sítě a ukládání událostí [1]. Za zmínku stojí hlavně tři vlastnosti: rozpoznávání aplikačních protokolů nezávisle na portu (HTTP, TLS, SSH a další), vícevláknové zpracování a výstup událostí ve formátu EVE JSON [4].</p>
+  <p>Nejznámější alternativou je Snort [8], který používá podobný jazyk pravidel. Zeek [9] je jiný typ nástroje: nepracuje primárně s podpisy, ale z provozu vytváří bohaté záznamy o spojeních a protokolech, nad kterými se hledá podezřelé chování. V praxi se Suricata a Zeek často kombinují.</p>
+
+  <h3>Pravidla</h3>
+  <p>Pravidlo Suricaty se skládá z akce (<code>alert</code>, <code>drop</code>, <code>pass</code>), hlavičky s protokolem, adresami a porty a z voleb v závorce, například <code>content</code>, <code>flags</code>, <code>detection_filter</code> nebo <code>sid</code> [3]. Hotové sady pravidel dodává například projekt Emerging Threats (ET Open) [5], které se stahují a spravují nástrojem <code>suricata-update</code> [6]. Vlastní pravidla se přidávají souborem <code>local.rules</code>.</p>
+
+  <h3>Inline režim v Linuxu</h3>
+  <p>Aby Suricata mohla pakety zahazovat, musí je dostat od jádra ke zpracování a vrátit s verdiktem. V Linuxu se to dělá přes netfilter frontu (NFQUEUE): firewallové pravidlo pošle pakety do fronty a Suricata rozhodne, zda je propustí, nebo zahodí [2]. Přesně toto řešení používá praktická část.</p>
+</section>
+
+<section id="praxe">
+  <h2>Praktická část: popis konfigurace a demonstrace</h2>
+
+  <h3 id="testbed">Testbed</h3>
+  <p>Laboratoř tvoří tři virtuální stroje v VirtualBoxu. Útočník a oběť jsou v oddělených vnitřních sítích a jediná cesta mezi nimi vede přes stroj <code>suricata-ips</code>, který funguje jako směrovač s <code>net.ipv4.ip_forward=1</code>. První síťová karta každého stroje je NAT, přes který se připojuji po SSH (přesměrování portů 2222, 2223 a 2224).</p>
+
+  <div class="topo">
+    <svg viewBox="0 0 760 210" role="img" aria-label="Topologie: attacker, suricata-ips a victim">
+      <rect class="box" x="10" y="55" width="190" height="100" rx="6"/>
+      <text class="lbl" x="105" y="95" text-anchor="middle">attacker</text>
+      <text class="sub" x="105" y="118" text-anchor="middle">10.10.1.10/24</text>
+      <text class="sub" x="105" y="138" text-anchor="middle">nmap · hydra · curl</text>
+
+      <rect class="ips" x="285" y="40" width="190" height="130" rx="6"/>
+      <text class="lbl" x="380" y="80" text-anchor="middle">suricata-ips</text>
+      <text class="sub" x="380" y="104" text-anchor="middle">Suricata 7.0.3 · NFQUEUE</text>
+      <text class="sub" x="380" y="124" text-anchor="middle">ip_forward = 1</text>
+      <text class="sub" x="380" y="146" text-anchor="middle">EveBox :5636</text>
+
+      <rect class="box" x="560" y="55" width="190" height="100" rx="6"/>
+      <text class="lbl" x="655" y="95" text-anchor="middle">victim</text>
+      <text class="sub" x="655" y="118" text-anchor="middle">10.10.2.10/24</text>
+      <text class="sub" x="655" y="138" text-anchor="middle">Apache :80 · SSH :22</text>
+
+      <line class="ln" x1="200" y1="105" x2="285" y2="105"/>
+      <line class="ln" x1="475" y1="105" x2="560" y2="105"/>
+      <text class="nic" x="242" y="92" text-anchor="middle">net-a</text>
+      <text class="nic" x="517" y="92" text-anchor="middle">net-b</text>
+      <text class="sub" x="242" y="126" text-anchor="middle">10.10.1.1</text>
+      <text class="sub" x="517" y="126" text-anchor="middle">10.10.2.1</text>
+    </svg>
+  </div>
+
+  <div class="tw"><table>
+    <thead><tr><th>Stroj</th><th>Karta 1</th><th>Karta 2 / 3</th><th>Adresa a trasa</th></tr></thead>
+    <tbody>
+      <tr><td>attacker</td><td>NAT</td><td>vnitřní síť <code>net-a</code></td><td>10.10.1.10/24, <code>10.10.2.0/24</code> přes 10.10.1.1</td></tr>
+      <tr><td>suricata-ips</td><td>NAT</td><td><code>net-a</code> (enp0s8) a <code>net-b</code> (enp0s9)</td><td>10.10.1.1/24 a 10.10.2.1/24</td></tr>
+      <tr><td>victim</td><td>NAT</td><td>vnitřní síť <code>net-b</code></td><td>10.10.2.10/24, <code>10.10.1.0/24</code> přes 10.10.2.1</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>Že provoz opravdu prochází přes Suricatu, ukazuje hodnota TTL 63 v odpovědi na ping z útočníka: výchozí 64 se na cestě snížila o jeden hop. Provoz, který vzniká přímo na stroji <code>suricata-ips</code>, do řetězce <code>forward</code> nechodí, proto se všechny útoky spouští z útočníka.</p>
+
+  <figure><img loading="lazy" src="img/06-ping-ttl63.webp" alt="Ping s TTL 63 a fast.log"><figcaption>Ping z útočníka na oběť s <code>ttl=63</code> (vlevo) a první záznamy v <code>fast.log</code> na stroji suricata-ips (vpravo).</figcaption></figure>
+  <div class="pair">
+    <figure><img loading="lazy" src="img/02-vbox-suricata-karta2.webp" alt="Nastavení karty 2 stroje suricata-ips"><figcaption>Karta 2 stroje suricata-ips: vnitřní síť <code>net-a</code>.</figcaption></figure>
+    <figure><img loading="lazy" src="img/03-vbox-suricata-karta3.webp" alt="Nastavení karty 3 stroje suricata-ips"><figcaption>Karta 3: vnitřní síť <code>net-b</code>.</figcaption></figure>
+  </div>
+  <figure><img loading="lazy" src="img/01-vbox-suricata-karta1.webp" alt="Karta 1 stroje suricata-ips a přesměrování portů"><figcaption>Karta 1 (NAT) a přesměrování portů na hostiteli: SSH 2222 a EveBox 5636.</figcaption></figure>
+
+  <h3 id="konfigurace">Instalace a konfigurace</h3>
+  <p>Suricata 7.0.3 pochází z repozitářů Ubuntu. Sada ET Open se stahuje příkazem <code>suricata-update</code> (načteno 69 526 pravidel, z toho 53 553 zapnutých). V <code>suricata.yaml</code> je oproti výchozímu stavu změněna jediná věc: do seznamu <code>rule-files</code> přibyl řádek <code>- local.rules</code>, kam patří vlastní pravidla.</p>
+
+  <p class="fname">nftables-ips.txt (přesměrování do fronty)</p>
+<pre><code>table inet ips {
+    chain forward {
+        type filter hook forward priority filter; policy accept;
+        queue flags bypass to 0
+    }
+}</code></pre>
+  <p>Příznak <code>bypass</code> způsobí, že při neběžící Suricatě pakety dál procházejí, takže výpadek IPS neodpojí oběť od sítě. Pravidlo není trvalé a po restartu stroje se vytváří znovu:</p>
+<pre><code>sudo nft add table inet ips
+sudo nft add chain inet ips forward '{ type filter hook forward priority 0; policy accept; }'
+sudo nft add rule inet ips forward queue flags bypass to 0
+sudo suricata -c /etc/suricata/suricata.yaml -q 0</code></pre>
+
+  <figure><img loading="lazy" src="img/14-suricata-start.webp" alt="Konzole suricata-ips: suricata-update, nft a start Suricaty"><figcaption>Aktualizace pravidel, kontrola <code>nft list ruleset</code> a start Suricaty ve frontě 0. Opakované „rule reload“ vzniká při přepínání akcí živým načtením pravidel (<code>kill -USR2</code>).</figcaption></figure>
+
+  <h3>Jak Suricata v IPS režimu zahazuje pakety</h3>
+  <p>Pakety neprocházejí Suricatou přímo po síťové kartě, ale přes jádro. Pravidlo nftables v řetězci <code>forward</code> pošle každý přeposílaný paket do fronty NFQUEUE číslo 0. Suricata ji čte (parametr <code>-q 0</code>), vyhodnotí pravidla a vrátí jádru verdikt. Pokud sedí pravidlo s akcí <code>drop</code>, verdikt zní zahodit a paket oběti nikdy nedorazí. U akce <code>alert</code> je verdikt propustit a vznikne jen záznam. Alternativou je režim AF_PACKET s kopírováním paketů, v projektu jsem ho nepoužil.</p>
+  <p>Rozdíl se projeví na třech místech: ve <code>fast.log</code> stojí před značkou <code>[**]</code> slovo <code>[Drop]</code>, v <code>eve.json</code> je <code>alert.action</code> rovno <code>blocked</code> místo <code>allowed</code> a hlavně na oběti: nmap nevidí port 22, ping nedostane odpověď a curl nedostane HTTP odpověď (viz screenshoty z IPS běhů níže).</p>
+
+  <h3>Vlastní pravidla</h3>
+  <p class="fname">/var/lib/suricata/rules/local.rules</p>
+<pre><code>alert icmp 10.10.1.10 any -&gt; 10.10.2.10 any (msg:"LAB ICMP attacker to victim"; sid:1000001; rev:1;)
+drop tcp 10.10.1.10 any -&gt; 10.10.2.10 any (msg:"LAB SYN scan"; flags:S,12; detection_filter:track by_src, count 20, seconds 5; sid:1000002; rev:1;)
+drop tcp any any -&gt; 10.10.2.10 22 (msg:"LAB SSH brute force"; flags:S,12; detection_filter:track by_src, count 3, seconds 60; sid:1000003; rev:2;)
+drop http any any -&gt; 10.10.2.10 80 (msg:"LAB SQLi attempt"; flow:established,to_server; http.uri; content:"union"; nocase; content:"select"; nocase; sid:1000004; rev:1;)</code></pre>
+  <p>Soubor výše je stav po posledním přepnutí. U každého pravidla se akce během testů měnila mezi <code>alert</code> a <code>drop</code> příkazem <code>sed</code> a pravidla se načítala bez restartu signálem <code>USR2</code>.</p>
+  <div class="tw"><table>
+    <thead><tr><th>SID</th><th>Co chytá</th><th>Jak</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1000001</td><td>ICMP z útočníka na oběť</td><td>všechny ICMP pakety mezi dvěma adresami</td></tr>
+      <tr><td class="n">1000002</td><td>SYN scan (nmap <code>-sS</code>)</td><td>čisté SYN, více než 20 za 5 s z jedné adresy</td></tr>
+      <tr><td class="n">1000003</td><td>Hádání hesel na SSH</td><td>nové spojení na port 22, více než 3 za 60 s z jedné adresy</td></tr>
+      <tr><td class="n">1000004</td><td>SQL injection v URL</td><td>HTTP URI obsahuje <code>union</code> a <code>select</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="utoky">Útoky a výsledky</h3>
+  <p>Všechny útoky se spouštěly z útočníka na oběť (10.10.2.10). Na oběti jsem měřil, co k ní doopravdy došlo: záznamy Apache (<code>access.log</code>) a pokusy o přihlášení v <code>auth.log</code>. Logy se před každým během vyprázdnily.</p>
+
+  <div class="tw"><table>
+    <thead><tr><th>Útok</th><th>Nástroj</th><th>IDS (<code>alert</code>)</th><th>IPS (<code>drop</code>)</th></tr></thead>
+    <tbody>
+      <tr><td>SYN scan</td><td><code>nmap -sS -T4 --top-ports 100</code></td><td>nmap našel otevřené porty 22 a 80, sken trval 0,26 s</td><td>port 22 se nenašel, 61 portů označeno jako filtrované, sken trval 5,42 s</td></tr>
+      <tr><td>Hádání hesel SSH</td><td><code>hydra</code>, 40 hesel</td><td>přibližně 30 pokusů za minutu, 45× <code>Failed password</code> na oběti</td><td>přibližně 14 pokusů za minutu, 44× <code>Failed password</code></td></tr>
+      <tr><td>SQL injection</td><td><code>curl</code> s <code>union select</code> v URL</td><td>HTTP 200, požadavek je v logu Apache</td><td>HTTP kód 000 (bez odpovědi do 5 s), požadavek v logu Apache chybí</td></tr>
+      <tr><td>ICMP</td><td><code>ping</code></td><td>odpovědi chodí, vzniká alert</td><td>100 % ztráta paketů</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="note"><p>Hydra se v IPS režimu jen zpomalila a počet neúspěšných přihlášení je prakticky stejný (44 oproti 45). Důvod je rozebrán v části Vlastní názor.</p></div>
+
+  <div class="note"><p><b>Proč jsou SSH a SQLi v EveBoxu „allowed“.</b> Screenshoty těchto dvou alertů pochází z IDS běhu, kdy bylo pravidlo záměrně nastavené na <code>alert</code>, aby se změřil výchozí stav bez zásahu. <code>allowed</code> tedy neznamená selhání IPS, ale že paket nebyl zahozen, protože akce byla <code>alert</code>. Stejná pravidla v režimu <code>drop</code> vytvořila záznamy <code>[Drop]</code> ve <code>fast.log</code>, hydra se zpomalila a curl na SQL injection dostal kód 000.</p></div>
+
+  <h3>Ukázky z terminálu</h3>
+  <figure><img loading="lazy" src="img/10-nmap-ids.webp" alt="nmap v režimu IDS a fast.log"><figcaption><b>IDS:</b> nmap vlevo najde porty 22 a 80, vpravo v <code>fast.log</code> značka <code>[**]</code> bez slova Drop.</figcaption></figure>
+  <figure><img loading="lazy" src="img/11-nmap-ips.webp" alt="nmap v režimu IPS a fast.log"><figcaption><b>IPS:</b> po přepnutí na <code>drop</code> jsou v <code>fast.log</code> záznamy <code>[Drop]</code> a nmap vypisuje 61 filtrovaných portů a otevřený jen port 80.</figcaption></figure>
+  <figure><img loading="lazy" src="img/12-hydra-ips.webp" alt="hydra a fast.log s drop záznamy"><figcaption>Hydra vlevo (dvě stejné dávky 40 hesel) a vpravo záznamy pravidla 1000003 v <code>fast.log</code>, nejdřív <code>[Drop]</code>, pak <code>[**]</code> po přepnutí zpět na <code>alert</code>.</figcaption></figure>
+  <figure><img loading="lazy" src="img/15-icmp-ips-ztrata.webp" alt="ping se 100 % ztrátou po přepnutí ICMP pravidla na drop"><figcaption><b>ICMP v IPS:</b> ping vlevo skončil se 100 % ztrátou paketů. Vpravo je vidět přepnutí pravidla a načtení („rule reload complete“).</figcaption></figure>
+  <figure><img loading="lazy" src="img/13-victim-pocty.webp" alt="Počty na oběti a hydra v obou režimech"><figcaption>Měření na oběti: počty <code>Failed password</code> a <code>union%20select</code> v logu. Vpravo hydra a kód odpovědi curlu (200 v IDS, 000 v IPS).</figcaption></figure>
+
+  <h3 id="logy">Logy a EveBox</h3>
+  <p>Suricata píše dva logy: stručný <code>fast.log</code> s jedním řádkem na alert a podrobný <code>eve.json</code>. EveBox čte <code>eve.json</code>, ukládá události do SQLite a zobrazuje je ve webovém rozhraní. Spouští se na stroji <code>suricata-ips</code> a otevírá přes přesměrovaný port 5636:</p>
+<pre><code>sudo evebox server -D ~/evebox --datastore sqlite --host 0.0.0.0 \
+     --input /var/log/suricata/eve.json</code></pre>
+
+  <figure><img loading="lazy" src="img/20-evebox-inbox.webp" alt="EveBox Inbox se čtyřmi skupinami alertů"><figcaption>Inbox: čtyři skupiny alertů. U pravidel, která zahazovala, je štítek <span class="tag b">BLOCKED</span> (SYN scan 2186×, ICMP 6×). SSH (157×) a SQLi (5×) ho nemají, protože běžely jako <code>alert</code>.</figcaption></figure>
+
+  <p>Rozdíl mezi režimy je vidět i v detailu události v poli <code>alert.action</code>:</p>
+  <div class="pair">
+    <figure><img loading="lazy" src="img/21-evebox-synscan-blocked.webp" alt="Detail alertu LAB SYN scan, action blocked"><figcaption>SYN scan: <span class="tag b">action: blocked</span>, oběť dostala jediný paket (1 pkt, 44 B) a nic nevrátila.</figcaption></figure>
+    <figure><img loading="lazy" src="img/22-evebox-ssh-allowed.webp" alt="Detail alertu LAB SSH brute force, action allowed"><figcaption>SSH: <span class="tag a">action: allowed</span>, spojení proběhlo (17 paketů, rozpoznán OpenSSH 9.6p1).</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img loading="lazy" src="img/23-evebox-sqli-allowed.webp" alt="Detail alertu LAB SQLi attempt s HTTP poli"><figcaption>SQLi: <span class="tag a">action: allowed</span> a pole HTTP z dekódování protokolu (metoda GET, <code>curl/8.5.0</code>, URL s <code>union select</code>).</figcaption></figure>
+    <figure><img loading="lazy" src="img/24-evebox-icmp-blocked.webp" alt="Detail alertu LAB ICMP, action blocked"><figcaption>ICMP: <span class="tag b">action: blocked</span> z běhu, kdy pravidlo zahazovalo.</figcaption></figure>
+  </div>
+  <figure><img loading="lazy" src="img/25-evebox-json-synscan.webp" alt="Surový JSON události"><figcaption>Surová událost z <code>eve.json</code> v EveBoxu: stejná pole, která lze zpracovat skriptem nebo poslat do SIEMu.</figcaption></figure>
+  <figure><img loading="lazy" src="img/26-dashboard.webp" alt="Dashboard EveBoxu"><figcaption>Dashboard: celkem 6 091 událostí a 2 354 alertů. Součet skupin v Inboxu sedí: 2186 + 157 + 6 + 5 = 2354.</figcaption></figure>
+  <div class="pair">
+    <figure><img loading="lazy" src="img/27-stats1.webp" alt="EveBox Stats, první část"><figcaption>Stats: statistiky Suricaty.</figcaption></figure>
+    <figure><img loading="lazy" src="img/28-stats2.webp" alt="EveBox Stats, druhá část"><figcaption>Stats: graf Kernel Drops zůstal po celou dobu na nule, Suricata neztratila žádný paket.</figcaption></figure>
+  </div>
+</section>
+
+<section id="nazor">
+  <h2>Vlastní názor a možný přínos</h2>
+
+  <h3>Co je vlastní přínos</h3>
+  <ul>
+    <li>Čtyři vlastní pravidla pro konkrétní útoky, doplněná k hotové sadě ET Open (69 526 načtených pravidel).</li>
+    <li>Ladění prahů: pravidlo na SSH ze sedmi hesel nic nezachytilo, proto jsem snížil práh na 3 spojení za 60 s (<code>rev:2</code>) a zvýšil počet hesel na 40.</li>
+    <li>Každý útok jsem změřil na oběti (log Apache, <code>auth.log</code>, kód odpovědi), ne jen podle alertů ve Suricatě.</li>
+    <li>Živé přepínání pravidel mezi <code>alert</code> a <code>drop</code> bez restartu a srovnání obou režimů.</li>
+    <li>Zhodnocení limitů IPS: šifrovaný SSH, závislost na prazích a výsledek hydry.</li>
+  </ul>
+
+  <h3>Hádání hesel IPS nezastavilo</h3>
+  <p>Nejzajímavější zjištění je, že pravidlo na SSH hydru jen zpomalilo. Pravidlo zahazuje pouze počáteční SYN nových spojení nad prahem, a hydra to řeší opakováním pokusů. Navíc Suricata do šifrovaného SSH nevidí, takže nepozná, zda je přihlášení neúspěšné. Skutečnou ochranu proti hádání hesel dává <code>fail2ban</code> nebo omezení v <code>sshd</code> (<code>MaxAuthTries</code>, klíče místo hesel). Suricata je dobrá jako dodatečná vrstva a zdroj alertů, ne jako náhrada.</p>
+
+  <h3>Prahy rozhodují o všem</h3>
+  <p>U SYN scanu a SSH řídí chování <code>detection_filter</code>. Nízký práh chytí víc útoků, ale hrozí zablokování legitimního provozu, vysoký práh útočníka propustí. První verze pravidla na SSH s prahem pro více hesel hydru vůbec nezachytila a musel jsem ji snížit (<code>rev:2</code>, 3 spojení za 60 s). V produkci by to vyžadovalo ladění na reálném provozu.</p>
+
+  <h3>Další pozorování</h3>
+  <ul>
+    <li>Pravidlo na ICMP chytá i časovou značku z nmapu (ICMP typ 13), nejen ping.</li>
+    <li>Varování <code>SYN-only to port(s) 22:22 w/o direction specified, disabling for toclient direction</code> je neškodné: pravidlo se jen nevyhodnocuje pro opačný směr.</li>
+    <li>Inline režim je citlivý na provoz. Měření běžela v malé laboratoři s minimální zátěží, takže nulové Kernel Drops neříkají nic o chování při vysokém průtoku.</li>
+    <li>Pravidlo <code>nft</code> není trvalé. Bez skriptu nebo systemd jednotky se po restartu stroje musí vytvořit znovu.</li>
+    <li>Testovací síť je jednoduchá (jedna oběť, jeden útočník). Nepokrývá šifrovaný provoz (TLS), kde by pravidla na obsah (třeba SQLi) nefungovala bez rozšifrování.</li>
+  </ul>
+</section>
+
+<section id="zaver">
+  <h2>Závěr</h2>
+  <p>Podařilo se postavit funkční inline IPS s Suricatou 7.0.3 a nftables, doplnit ho vlastními pravidly a otestovat čtyři typy útoků v obou režimech. Zahazování se projevilo hlavně u SYN scanu, ICMP a SQL injection, kde se oběť k útoku vůbec nedostala. U hádání hesel na SSH se ukázalo, že samotná Suricata útok jen zpomalí. EveBox poskytl přehledné grafické prostředí, ve kterém je rozdíl mezi <code>blocked</code> a <code>allowed</code> vidět přímo v každé události.</p>
+  <p>Konfigurační soubory, pravidla, úryvek logu a screenshoty jsou v repozitáři projektu na GitHubu.</p>
+</section>
+
+<section id="reference">
+  <h2>Reference</h2>
+  <ol>
+    <li>Suricata – dokumentace. <a href="https://docs.suricata.io/en/latest/" target="_blank" rel="noopener">docs.suricata.io</a></li>
+    <li>Suricata 7.0 – Setting up IPS/inline for Linux. <a href="https://docs.suricata.io/en/suricata-7.0.17/setting-up-ipsinline-for-linux.html" target="_blank" rel="noopener">docs.suricata.io/en/suricata-7.0.17/…</a></li>
+    <li>Suricata – Rules. <a href="https://docs.suricata.io/en/latest/rules/index.html" target="_blank" rel="noopener">docs.suricata.io/…/rules/index.html</a></li>
+    <li>Suricata – EVE JSON Output. <a href="https://docs.suricata.io/en/latest/output/eve/eve-json-output.html" target="_blank" rel="noopener">docs.suricata.io/…/eve-json-output.html</a></li>
+    <li>Emerging Threats – ET Open rules. <a href="https://rules.emergingthreats.net/" target="_blank" rel="noopener">rules.emergingthreats.net</a></li>
+    <li>suricata-update. <a href="https://suricata-update.readthedocs.io/" target="_blank" rel="noopener">suricata-update.readthedocs.io</a></li>
+    <li>NIST SP 800-94, Guide to Intrusion Detection and Prevention Systems (IDPS). <a href="https://csrc.nist.gov/pubs/sp/800/94/final" target="_blank" rel="noopener">csrc.nist.gov</a></li>
+    <li>Snort. <a href="https://www.snort.org/" target="_blank" rel="noopener">snort.org</a></li>
+    <li>Zeek. <a href="https://zeek.org/" target="_blank" rel="noopener">zeek.org</a></li>
+    <li>EveBox. <a href="https://evebox.org/" target="_blank" rel="noopener">evebox.org</a></li>
+    <li>Nmap. <a href="https://nmap.org/" target="_blank" rel="noopener">nmap.org</a></li>
+    <li>THC-Hydra. <a href="https://github.com/vanhauser-thc/thc-hydra" target="_blank" rel="noopener">github.com/vanhauser-thc/thc-hydra</a></li>
+  </ol>
+</section>
+
+<footer>Semestrální projekt ZBVK, VŠB-TU Ostrava, 2026. Měření provedeno 30. 11. 2026.</footer>
+</main>
+</div>
+
+</body></html>

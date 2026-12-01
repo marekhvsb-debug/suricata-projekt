@@ -1,0 +1,4 @@
+alert icmp 10.10.1.10 any -> 10.10.2.10 any (msg:"LAB ICMP attacker to victim"; sid:1000001; rev:1;)
+drop tcp 10.10.1.10 any -> 10.10.2.10 any (msg:"LAB SYN scan"; flags:S,12; detection_filter:track by_src, count 20, seconds 5; sid:1000002; rev:1;)
+drop tcp any any -> 10.10.2.10 22 (msg:"LAB SSH brute force"; flags:S,12; detection_filter:track by_src, count 3, seconds 60; sid:1000003; rev:2;)
+drop http any any -> 10.10.2.10 80 (msg:"LAB SQLi attempt"; flow:established,to_server; http.uri; content:"union"; nocase; content:"select"; nocase; sid:1000004; rev:1;)
